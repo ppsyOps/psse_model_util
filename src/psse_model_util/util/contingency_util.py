@@ -3,8 +3,7 @@
 Contingency / alternate-path analysis scaffolding. This module is intended to
 process power system contingency definitions, validate network components
 against a PSS/E RAW file model, and generate area-specific contingency files
-with quality separation. Roadmap phase: WIP scaffolding (not yet wired up; the
-package-level ``Model`` import below is not currently importable).
+with quality separation. Roadmap phase: WIP scaffolding (not yet fully wired up).
 
 Key Functionality:
 1. Network model initialization from PSS/E RAW files
@@ -50,10 +49,9 @@ from pathlib import Path  # noqa: E402
 # Third-party imports
 import pandas as pd  # noqa: E402
 
-from psse_model_util import Model  # noqa: E402
-
 # Local imports
 from psse_model_util.common.logging_config import get_log_file_path, setup_logger  # noqa: E402
+from psse_model_util.model import Model  # noqa: E402
 
 print('    Starting logger...')
 logger = setup_logger("contingency_util")
@@ -712,7 +710,7 @@ def create_area_con_files(raw_file: str | Path | None = None,
 
     # Save some of the raw file model data to csv files for easy refrence.
     output_folder = output_folder if isinstance(output_folder, Path) else Path(output_folder)
-    folder = Path(args.output_folder)
+    folder = output_folder
     # Add bus info to other model data.
     model.network.append_bus_info_to_dfs()
     # Export raw file bus data.
