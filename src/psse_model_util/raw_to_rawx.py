@@ -686,7 +686,7 @@ def save_rawx_dict_to_json(rawx_dict, output_file, compact=False):
             separator whitespace). Defaults to False.
     """
     try:
-        with open(output_file, 'w') as f:
+        with open(output_file, 'w', encoding='utf-8') as f:
             if compact:
                 json.dump(rawx_dict, f, separators=(',', ':'))
             else:

@@ -24,7 +24,7 @@ Python library for reading, editing, validating, and comparing PSS/E power syste
 
 ### Prerequisites
 
-- Python 3.11+ (tested through 3.14.4)
+- Python 3.11–3.15 (CI tests 3.11 through 3.15)
 - [PDM](https://pdm-project.org/) for dependency management
 - [Hatch](https://hatch.pypa.io/) for builds and versioning
 

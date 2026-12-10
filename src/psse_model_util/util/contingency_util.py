@@ -360,7 +360,8 @@ def _read_contingency_definition_file(model: Model,
     Raises:
         UnicodeDecodeError: For files with incompatible text encoding
     """
-    with open(con_file_path, mode=mode) as f:
+    encoding = None if 'b' in mode else 'latin-1'
+    with open(con_file_path, mode=mode, encoding=encoding) as f:
         content = f.read()
 
     # Extract contingency blocks
@@ -629,7 +630,7 @@ def create_area_con_files(raw_file: str | Path | None = None,
     duplicates = all_contingencies[all_contingencies.duplicated(subset=['contingency_definition'], keep=False)]
     # Save duplicates to a log file
     log_path = os.path.join(output_folder, 'duplicate_contingencies.log')
-    with open(log_path, 'w') as log_file:
+    with open(log_path, 'w', encoding='utf-8') as log_file:
         if not duplicates.empty:
             log_file.write("Duplicate contingency definitions found and removed:\n\n")
             for idx, row in duplicates.iterrows():
@@ -693,7 +694,7 @@ def create_area_con_files(raw_file: str | Path | None = None,
         good_content = '\n\n'.join(good_df['contingency_definition'])
         # Write good contingencies to disk
         good_path = os.path.join(output_folder, f"{area}.con")
-        with open(good_path, 'w') as f:
+        with open(good_path, 'w', encoding='latin-1') as f:
             logger.info(f'Writing GOOD .con file ({i} of {row_count}): "{good_path}"...')
             f.write(good_content)
 
@@ -712,7 +713,7 @@ def create_area_con_files(raw_file: str | Path | None = None,
 
             bad_content = "\n\n".join(bad_df.apply(format_bad_row, axis=1))            # Write bad contingencies to disk
             bad_path = os.path.join(output_folder, f"{area}_bad.con")
-            with open(bad_path, 'w') as f:
+            with open(bad_path, 'w', encoding='latin-1') as f:
                 logger.info(f'        BAD .con file: "{bad_path}"...')
                 f.write(bad_content)
 

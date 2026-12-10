@@ -166,7 +166,9 @@ def parse_mon_file(path: pathlib.Path | str) -> list[Flowgate]:
             or a malformed BRANCH/REMOVE MACHINE line.
     """
     p = pathlib.Path(path)
-    text = p.read_text()
+    # PSS/E text files are not guaranteed UTF-8; latin-1 matches the RAW reader
+    # and avoids depending on the locale default (UTF-8 from Python 3.15, PEP 686).
+    text = p.read_text(encoding="latin-1")
     lines = text.splitlines()
 
     flowgates: list[Flowgate] = []

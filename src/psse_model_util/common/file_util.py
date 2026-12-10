@@ -113,7 +113,7 @@ def read_uneven_csv_file(file_path, columns=[], header_rows: list | int | None =
     assert isinstance(header_rows, int) or isinstance(header_rows, list) or isinstance(header_rows,
                                                                                        tuple) or header_rows is None
 
-    with open(file_path, 'r') as file:
+    with open(file_path, 'r', encoding='utf-8', newline='') as file:
         csv_reader = csv.reader(file)
         data = list(csv_reader)
 
