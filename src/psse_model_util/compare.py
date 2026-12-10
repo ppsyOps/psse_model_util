@@ -107,6 +107,10 @@ results to CSV, adds bus information to branches, and includes only areas 101,
 """
 
 
+# Temporary column name for pd.merge(indicator=...) in compare_network_dfs().
+_MERGE_INDICATOR = '__presence_merge__'
+
+
 class ModelComparison:
     """Compare two PSS/E power flow models.
 
@@ -340,14 +344,17 @@ class ModelComparison:
                 continue
             try:
                 bypassd_df = pd.merge(df1, df2, how='outer', left_index=True,
-                                      right_index=True, suffixes=('_model1', '_model2'))
+                                      right_index=True, suffixes=('_model1', '_model2'),
+                                      indicator=_MERGE_INDICATOR)
             except Exception as e:
                 print(f'Could not bypass dataframes: {df_name}. Exception: {str(e)}')
                 print('Model 1 columns:', df1.columns)
                 print('Model 2 columns:', df2.columns)
                 continue
 
-            columns = list(set(df1.columns) | set(df2.columns))
+            # Ordered union (dict keys keep insertion order) so the _delta columns
+            # come out in a stable order rather than in set/hash order.
+            columns = list(dict.fromkeys([*df1.columns, *df2.columns]))
             new_columns: Dict[str, Any] = {}
 
             # Add "_delta" columns to bypassd_df
@@ -361,16 +368,12 @@ class ModelComparison:
                         print(f'Dataframe "{df_name}" comparison error. {str(e)}')
                         raise e
 
-            # Add an indicator column to show which model(s) each row is present in.
-            indicator_col1 = f'{columns[0]}_model1' if f'{columns[0]}_model1' in bypassd_df.columns else \
-                bypassd_df.columns[0]
-            indicator_col2 = f'{columns[0]}_model2' if f'{columns[0]}_model2' in bypassd_df.columns else \
-                bypassd_df.columns[-1]
-
+            # Indicator column showing which model(s) each row is present in.
+            # Derived from the merge indicator (i.e. from the index), not from
+            # a data column, which may legitimately be NaN in a present row.
+            merge_flag = bypassd_df.pop(_MERGE_INDICATOR)
             new_columns['presence'] = np.select(
-                [bypassd_df[indicator_col1].notna() & bypassd_df[indicator_col2].notna(),
-                 bypassd_df[indicator_col1].notna(),
-                 bypassd_df[indicator_col2].notna()],
+                [merge_flag == 'both', merge_flag == 'left_only', merge_flag == 'right_only'],
                 ['both', 'model1_only', 'model2_only'],
                 default='neither'
             )

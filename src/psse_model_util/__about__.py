@@ -1,3 +1,3 @@
 """Package version — single source of truth for psse_model_util versioning."""
 
-__version__ = "2026.7.0"
+__version__ = "2026.12.0"
