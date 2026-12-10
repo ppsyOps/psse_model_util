@@ -1534,14 +1534,14 @@ class Network(AbstractSection):
             # Convert positions to serializable format
             serializable_pos = {str(k): (float(v[0]), float(v[1]))
                                 for k, v in positions.items()}
-            with open(pos_file, 'w') as f:
+            with open(pos_file, 'w', encoding='utf-8') as f:
                 json.dump(serializable_pos, f)
 
         def load_saved_positions():
             """Load saved positions from file"""
             pos_file = get_positions_file()
             if pos_file.exists():
-                with open(pos_file) as f:
+                with open(pos_file, encoding='utf-8') as f:
                     return json.load(f)
             return {}
 
@@ -1837,7 +1837,7 @@ class Network(AbstractSection):
         """
         cache_file = Path.home() / '.cache' / 'psse_model_util' / 'node_positions.json'
         if cache_file.exists():
-            with open(cache_file) as f:
+            with open(cache_file, encoding='utf-8') as f:
                 return json.load(f)
         return {}
 
@@ -2089,7 +2089,7 @@ class Model:
         if file_path:
             file_path = Path(file_path)
             file_path.parent.mkdir(parents=True, exist_ok=True)
-            file_path.write_text(json_str)
+            file_path.write_text(json_str, encoding='utf-8')
 
         return json_str
 
